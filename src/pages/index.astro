@@ -4,7 +4,7 @@ import ShortsRow from '../components/ShortsRow.astro';
 import Shelf from '../components/Shelf.astro';
 import SubscribeButton from '../components/SubscribeButton.astro';
 import Soon from '../components/Soon.astro';
-import { LEVELS, GROUPS, ALL_SECTIONS } from '../lib/sections.mjs';
+import { LEVELS, GROUPS, ALL_SECTIONS, LIVE_COLLECTIONS } from '../lib/sections.mjs';
 import { levelItems, channelUrl } from '../lib/data.mjs';
 
 const levels = LEVELS.map((l) => {
@@ -70,6 +70,15 @@ const levelList = LEVELS.map((l) => l.label).join(', ').replace(/, ([^,]*)$/, ' 
 
           {l.live.length > 0 && l.soon.length > 0 && (
             <p class="soon-line"><span>Coming soon:</span> {l.soon.map((s) => s.sectionLabel).join(' · ')}</p>
+          )}
+        </div>
+      ))}
+
+      {LIVE_COLLECTIONS.map((c) => (
+        <div class="collection-block">
+          <Shelf s={c} />
+          {c.channelUrl && (
+            <p class="collection-note">From our cartoon channel <a href={c.channelUrl} target="_blank" rel="noopener noreferrer" data-track="youtube-channel-2">{c.channelName || 'on YouTube'} ↗</a></p>
           )}
         </div>
       ))}

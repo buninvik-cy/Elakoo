@@ -1,0 +1,72 @@
+---
+// A collection shown for every level, e.g. /cartoons/ (playlist from the second channel).
+import Base from '../../layouts/Base.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import ShortsRow from '../../components/ShortsRow.astro';
+import Player from '../../components/Player.astro';
+import Soon from '../../components/Soon.astro';
+import SubscribeButton from '../../components/SubscribeButton.astro';
+import { LIVE_COLLECTIONS } from '../../lib/sections.mjs';
+import { sectionItems, playlistUrl } from '../../lib/data.mjs';
+
+export function getStaticPaths() {
+  return LIVE_COLLECTIONS.map((c) => ({ params: { collection: c.section }, props: { c } }));
+}
+
+const { c } = Astro.props;
+const context = { level: c.level, section: c.section };
+const videos = sectionItems(c.level, c.section, 'video');
+const shorts = sectionItems(c.level, c.section, 'short');
+const plUrl = playlistUrl(c.level, c.section);
+const PAGE = 12;
+---
+<Base title={c.sectionLabel} description={`${c.description} Free Greek cartoons from Elakoo!`}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">{c.sectionLabel}</span>
+    </nav>
+    <header class="page-head">
+      <h1>{c.sectionLabel}{c.subtitle && <span class="muted"> · {c.subtitle}</span>}</h1>
+      <p class="lead">{c.description}</p>
+      <div class="head-actions">
+        <SubscribeButton href={c.channelUrl} label={c.channelName ? `Subscribe to ${c.channelName}` : 'Subscribe on YouTube'} />
+        {plUrl && <a class="btn btn-ghost" href={plUrl} target="_blank" rel="noopener noreferrer" data-track="open-playlist">Open playlist on YouTube ↗</a>}
+      </div>
+    </header>
+  </div>
+  <div class="band">
+  <div class="container band-stack">
+    <Player items={[...videos, ...shorts]} context={context} />
+    <section class="block" aria-labelledby="fv-h">
+      <div class="shelf-head"><h2 id="fv-h">Episodes</h2></div>
+      {videos.length ? (
+        <div data-paged data-page-size={PAGE}>
+          <div class="grid-videos">{videos.map((item) => <VideoCard item={item} context={context} showLabels={false} />)}</div>
+          {videos.length > PAGE && <button type="button" class="btn btn-ghost load-more" data-load-more>Load more</button>}
+        </div>
+      ) : <Soon who={c.guide || 'nikos'} text="New episodes are coming soon." />}
+    </section>
+    {shorts.length > 0 && (
+      <section class="block" aria-labelledby="sh-h">
+        <div class="shelf-head"><h2 id="sh-h">Shorts</h2></div>
+        <ShortsRow items={shorts} context={context} expandable showLabels={false} label={`${c.sectionLabel} Shorts`} />
+      </section>
+    )}
+  </div>
+  </div>
+</Base>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-paged]').forEach((box) => {
+    const size = Number(box.dataset.pageSize) || 12;
+    const cards = [...box.querySelectorAll<HTMLElement>('.card')];
+    const btn = box.querySelector<HTMLButtonElement>('[data-load-more]');
+    const selected = new URLSearchParams(location.search).get('v');
+    let shown = size;
+    const selIndex = cards.findIndex((c) => c.dataset.videoId === selected);
+    if (selIndex >= shown) shown = Math.ceil((selIndex + 1) / size) * size;
+    const render = () => { cards.forEach((c, i) => (c.hidden = i >= shown)); if (btn) btn.hidden = shown >= cards.length; };
+    btn?.addEventListener('click', () => { shown += size; render(); });
+    render();
+  });
+</script>

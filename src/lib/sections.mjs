@@ -41,9 +41,28 @@ export const ALL_SECTIONS = (config.levels || []).flatMap((level) =>
 /** Sections that are live (have a real YouTube playlist ID). Only these get pages. */
 export const SECTIONS = ALL_SECTIONS.filter((s) => s.playlistId);
 
+/** Collections shown for every level (e.g. Cartoons from the second channel). level = 'all'. */
+export const COLLECTIONS = (config.collections || []).map((c) => ({
+  key: `all-${c.slug}`,
+  level: 'all',
+  levelLabel: '',
+  section: c.slug,
+  sectionLabel: c.title,
+  subtitle: c.subtitle || '',
+  group: 'collection',
+  description: c.description || '',
+  playlistId: isReal(c.playlistId) ? c.playlistId : null,
+  channelUrl: isReal(c.channelUrl) ? c.channelUrl : null,
+  channelName: c.channelName || '',
+  guide: c.guide || null,
+  path: `/${c.slug}/`,
+}));
+export const LIVE_COLLECTIONS = COLLECTIONS.filter((c) => c.playlistId);
+
 /** Unique section types across levels, for catalog filters: { slug, label } */
 export const SECTION_TYPES = [...new Map(ALL_SECTIONS.map((s) => [s.section, { slug: s.section, label: s.sectionLabel }])).values()];
 
 export function findSection(level, section) {
-  return ALL_SECTIONS.find((s) => s.level === level && s.section === section);
+  return ALL_SECTIONS.find((s) => s.level === level && s.section === section)
+    || COLLECTIONS.find((c) => c.level === level && c.section === section);
 }

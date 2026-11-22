@@ -166,6 +166,18 @@
       "guide": "nikos"
     }
   ],
+  "collections": [
+    {
+      "slug": "cartoons",
+      "title": "Cartoons",
+      "subtitle": "Nikos vs AI",
+      "description": "Greek cartoons for every level. Watch, listen and have fun.",
+      "playlistId": "PLUq0P-LPs3eE",
+      "channelUrl": "https://www.youtube.com/@ElakooGreekCartoons",
+      "channelName": "Elakoo! Greek Cartoons",
+      "guide": "nikos"
+    }
+  ],
   "shortsIndexPlaylistId": "PLG68FubLsBFc",
   "formatOverrides": {},
   "compilations": {},

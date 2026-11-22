@@ -1,9 +1,10 @@
 ---
 import { channelUrl } from '../lib/data.mjs';
 import SubscribeButton from './SubscribeButton.astro';
-import { LEVELS } from '../lib/sections.mjs';
+import { LEVELS, LIVE_COLLECTIONS } from '../lib/sections.mjs';
 const links = [
   ...LEVELS.map((l) => ({ href: `/?level=${l.slug}#levels`, label: l.label })),
+  ...LIVE_COLLECTIONS.map((c) => ({ href: c.path, label: c.sectionLabel })),
   { href: '/videos/', label: 'All Videos' },
   { href: '/about/', label: 'About' },
   { href: '/contact/', label: 'Contact' },

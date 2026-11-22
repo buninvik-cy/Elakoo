@@ -499,3 +499,9 @@ a { color: var(--blue); }
 /* Lockup without the pill */
 .brand-lockup { grid-template-columns: auto auto; grid-template-areas: "mark word" "mark ela"; }
 @media (max-width: 700px) { .brand-lockup { grid-template-areas: "mark word" "mark ela"; } }
+/* Collections (Cartoons) */
+.collection-block { margin-top: clamp(30px, 4vw, 44px); display: grid; gap: 10px; }
+.collection-note { margin: 0; color: var(--muted); font-weight: 600; }
+.collection-note a { color: var(--accent); text-decoration: none; font-weight: 800; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.page-head h1 .muted { font-weight: 800; }

@@ -1,7 +1,7 @@
 // Site-side access to the synced catalog and config (read at build time only).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { config, SECTIONS, ALL_SECTIONS, findSection } from './sections.mjs';
+import { config, SECTIONS, ALL_SECTIONS, LIVE_COLLECTIONS, findSection } from './sections.mjs';
 
 // On the server the catalog lives outside the code folder (ELAKOO_CATALOG_PATH),
 // so code updates never overwrite synced data.
@@ -15,7 +15,7 @@ export const channelUrl = isReal(config.channelUrl) ? config.channelUrl : null;
 export const lastSyncedAt = catalog.lastSyncedAt;
 
 /** Only classified items, keeping memberships of sections that are still live in the config. */
-const live = new Set(SECTIONS.map((s) => s.key));
+const live = new Set([...SECTIONS, ...LIVE_COLLECTIONS].map((s) => s.key));
 export const items = (catalog.items || [])
   .filter((i) => i.format === 'video' || i.format === 'short')
   .map((i) => ({ ...i, memberships: (i.memberships || []).filter((m) => live.has(`${m.level}-${m.section}`)) }))
@@ -54,13 +54,15 @@ export function watchHref(item, preferred) {
   const m = (preferred && item.memberships.find((x) => x.level === preferred.level && (!preferred.section || x.section === preferred.section)))
     || (preferred && item.memberships.find((x) => x.level === preferred.level))
     || item.memberships[0];
-  return `/${m.level}/${m.section}/?v=${encodeURIComponent(item.youtubeId)}`;
+  const base = m.level === 'all' ? `/${m.section}/` : `/${m.level}/${m.section}/`;
+  return `${base}?v=${encodeURIComponent(item.youtubeId)}`;
 }
 
 export function labels(item) {
   return item.memberships.map((m) => {
     const s = findSection(m.level, m.section);
-    return s ? `${s.levelLabel} · ${s.sectionLabel}` : `${m.level} ${m.section}`;
+    if (!s) return `${m.level} ${m.section}`;
+    return s.level === 'all' ? s.sectionLabel : `${s.levelLabel} · ${s.sectionLabel}`;
   });
 }
 

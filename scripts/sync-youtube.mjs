@@ -94,7 +94,8 @@ async function main() {
 
   // sectionKey ('a2-speaking-part-1') -> playlistId, from config.levels[].playlists[]
   // (old flat "sectionPlaylists" format is still accepted).
-  const fromLevels = (config.levels || []).flatMap((l) => (l.playlists || []).map((p) => [`${l.slug}-${p.slug}`, p.playlistId]));
+  const fromLevels = (config.levels || []).flatMap((l) => (l.playlists || []).map((p) => [`${l.slug}-${p.slug}`, p.playlistId]))
+    .concat((config.collections || []).map((c) => [`all-${c.slug}`, c.playlistId]));
   const sectionPlaylists = Object.fromEntries(
     [...Object.entries(config.sectionPlaylists || {}), ...fromLevels].filter(([, id]) => isRealId(id)),
   );
