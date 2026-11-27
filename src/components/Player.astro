@@ -6,14 +6,16 @@ import VideoCard from './VideoCard.astro';
 interface Props {
   items: any[];
   context: { level: string; section: string };
+  /** Video to show first when the URL has no ?v= (single video pages). */
+  initial?: string;
 }
-const { items, context } = Astro.props;
+const { items, context, initial } = Astro.props;
 const lite = items.map((i) => ({
   id: i.youtubeId, title: i.title, format: i.format, thumb: i.thumbnail, url: i.youtubeUrl, embeddable: i.isEmbeddable,
 }));
 const withCompilations = items.filter((i) => i.format === 'video').map((i) => ({ id: i.youtubeId, shorts: compilationShorts(i.youtubeId) })).filter((c) => c.shorts.length);
 ---
-<section class="player" id="player" hidden aria-label="Video player">
+<section class="player" id="player" hidden aria-label="Video player" data-initial={initial}>
   <div class="player-frame" data-frame></div>
   <div class="player-info">
     <h2 class="player-title" data-title></h2>
@@ -87,6 +89,7 @@ const withCompilations = items.filter((i) => i.format === 'video').map((i) => ({
 
   const initial = new URLSearchParams(location.search).get('v');
   if (initial && select(initial, false)) player.scrollIntoView({ block: 'start' });
+  else if (player.dataset.initial) select(player.dataset.initial, false);
 
   document.addEventListener('click', (e) => {
     const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-play]');

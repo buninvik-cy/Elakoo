@@ -32,7 +32,9 @@ export const ALL_SECTIONS = (config.levels || []).flatMap((level) =>
     section: p.slug,
     sectionLabel: p.title,
     group: p.group || 'exam',
-    description: p.description || `Greek ${level.label} · ${p.title}: video practice for the Greek exam.`,
+    description: p.description || ((p.group || 'exam') === 'exam'
+      ? `${p.title} practice for the Greek ${level.label} language exam (Certificate of Attainment in Greek, Ελληνομάθεια): video lessons and Shorts.`
+      : `Greek ${level.label} ${p.title.toLowerCase()}: practice videos to prepare for the Greek language exam (Ελληνομάθεια).`),
     playlistId: isReal(p.playlistId) ? p.playlistId : null,
     path: `/${level.slug}/${p.slug}/`,
   })),

@@ -505,3 +505,21 @@ a { color: var(--blue); }
 .collection-note a { color: var(--accent); text-decoration: none; font-weight: 800; }
 .head-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .page-head h1 .muted { font-weight: 800; }
+
+/* Short exam intro on the home page (plain text for search engines and AI assistants) */
+.home-about { background: #fff; padding: clamp(36px, 6vw, 56px) 0 0; text-align: center; }
+.home-about h2 { margin: 0 0 10px; font-size: clamp(1.3rem, 3vw, 1.7rem); font-weight: 900; letter-spacing: -.01em; }
+.home-about p { margin: 0 auto; max-width: 62ch; color: var(--muted, #555); line-height: 1.6; }
+.home-about a { color: var(--accent); font-weight: 700; white-space: nowrap; }
+.home-about + .cta { padding-top: clamp(28px, 5vw, 44px); }
+
+/* FAQ */
+.faq-list { margin: 0; }
+.faq-list dt { font-weight: 800; margin-top: 1.4em; font-size: 1.08rem; }
+.faq-list dt:first-child { margin-top: 0; }
+.faq-list dd { margin: .4em 0 0; line-height: 1.6; }
+
+/* Single video page */
+.video-page .player { margin-bottom: 0; }
+.video-desc { white-space: pre-line; line-height: 1.6; overflow-wrap: anywhere; }
+.video-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }

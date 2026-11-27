@@ -6,6 +6,7 @@ import SubscribeButton from '../components/SubscribeButton.astro';
 import Soon from '../components/Soon.astro';
 import { LEVELS, GROUPS, ALL_SECTIONS, LIVE_COLLECTIONS } from '../lib/sections.mjs';
 import { levelItems, channelUrl } from '../lib/data.mjs';
+import { abs, examAbout, EXAM_NAME, EXAM_NAME_EL, levelList as liveLevelList } from '../lib/seo.mjs';
 
 const levels = LEVELS.map((l) => {
   const sections = ALL_SECTIONS.filter((s) => s.level === l.slug);
@@ -24,8 +25,24 @@ import { config } from '../lib/sections.mjs';
 // Default tab: config.defaultLevel (A2), else the first level with videos. A visitor's last choice wins (see script).
 const defaultLevel = (levels.find((l) => l.slug === config.defaultLevel) || levels.find((l) => l.live.length) || levels[0])?.slug;
 const levelList = LEVELS.map((l) => l.label).join(', ').replace(/, ([^,]*)$/, ' and $1');
+const jsonLd = [{
+  '@type': 'WebPage',
+  '@id': abs('/'),
+  url: abs('/'),
+  name: 'Elakoo! – Greek exam video practice',
+  isPartOf: { '@id': abs('/') + '#website' },
+  about: examAbout,
+  mainEntity: {
+    '@type': 'ItemList',
+    name: 'Greek exam practice by level and section',
+    itemListElement: [...levels.flatMap((l) => l.live), ...LIVE_COLLECTIONS].map((s, i) => ({
+      '@type': 'ListItem', position: i + 1, url: abs(s.path),
+      name: s.levelLabel ? `Greek ${s.levelLabel} · ${s.sectionLabel}` : s.sectionLabel,
+    })),
+  },
+}];
 ---
-<Base title="ELAKOO" description={`Free ${levelList} Greek exam video practice: speaking, writing, listening, stories and vocabulary. Watch here or on YouTube.`}>
+<Base title="ELAKOO" description={`Free ${levelList} Greek exam video practice: speaking, writing, listening, stories and vocabulary. Watch here or on YouTube.`} jsonLd={jsonLd}>
   <section class="hero" id="levels" data-levels data-default={defaultLevel}>
     <div class="container hero-inner">
       <div class="brand-lockup">
@@ -84,6 +101,13 @@ const levelList = LEVELS.map((l) => l.label).join(', ').replace(/, ([^,]*)$/, ' 
       ))}
     </div>
   </div>
+
+  <section class="home-about">
+    <div class="container narrow">
+      <h2>Free practice for the Greek language exam</h2>
+      <p>Elakoo helps you prepare for the {EXAM_NAME} (<span lang="el">{EXAM_NAME_EL}</span>) at levels {liveLevelList()}: Speaking Part 1, 2 and 3, Writing, Listening, Stories and Words by topic. All videos are free. <a href="/faq/">Read the Greek exam FAQ →</a></p>
+    </div>
+  </section>
 
   {channelUrl && (
     <section class="cta">

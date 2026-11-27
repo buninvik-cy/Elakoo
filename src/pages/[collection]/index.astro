@@ -8,6 +8,7 @@ import Soon from '../../components/Soon.astro';
 import SubscribeButton from '../../components/SubscribeButton.astro';
 import { LIVE_COLLECTIONS } from '../../lib/sections.mjs';
 import { sectionItems, playlistUrl } from '../../lib/data.mjs';
+import { abs, videoLd, breadcrumbLd } from '../../lib/seo.mjs';
 
 export function getStaticPaths() {
   return LIVE_COLLECTIONS.map((c) => ({ params: { collection: c.section }, props: { c } }));
@@ -19,8 +20,25 @@ const videos = sectionItems(c.level, c.section, 'video');
 const shorts = sectionItems(c.level, c.section, 'short');
 const plUrl = playlistUrl(c.level, c.section);
 const PAGE = 12;
+const all = [...videos, ...shorts];
+const jsonLd = [
+  {
+    '@type': 'CollectionPage',
+    '@id': abs(c.path),
+    url: abs(c.path),
+    name: `${c.sectionLabel}${c.subtitle ? ' · ' + c.subtitle : ''} – Greek cartoons`,
+    description: c.description,
+    isPartOf: { '@id': abs('/') + '#website' },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: all.length,
+      itemListElement: all.map((item, i) => ({ '@type': 'ListItem', position: i + 1, item: videoLd(item) })),
+    },
+  },
+  breadcrumbLd([['Home', '/'], [c.sectionLabel, c.path]]),
+];
 ---
-<Base title={c.sectionLabel} description={`${c.description} Free Greek cartoons from Elakoo!`}>
+<Base title={c.sectionLabel} description={`${c.description} Free Greek cartoons from Elakoo!`} jsonLd={jsonLd}>
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href="/">Home</a> <span aria-hidden="true">/</span>

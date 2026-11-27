@@ -1,0 +1,81 @@
+---
+// One page per video or Short: a stable, citable URL with title, description and VideoObject data.
+// Section pages stay the main place to watch; these pages are for search engines, AI assistants and sharing.
+import Base from '../../../layouts/Base.astro';
+import Player from '../../../components/Player.astro';
+import VideoCard from '../../../components/VideoCard.astro';
+import { items, labels, sectionItems, formatDuration } from '../../../lib/data.mjs';
+import { findSection } from '../../../lib/sections.mjs';
+import { videoLd, breadcrumbLd, examAbout, videoPath } from '../../../lib/seo.mjs';
+
+export function getStaticPaths() {
+  return items.map((item) => ({ params: { id: item.youtubeId }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const m = item.memberships[0];
+const sec = findSection(m.level, m.section);
+const levelLabels = [...new Set(item.memberships.map((x: any) => findSection(x.level, x.section)?.levelLabel).filter(Boolean))];
+const isCollection = m.level === 'all';
+const context = { level: m.level, section: m.section };
+const related = sectionItems(m.level, m.section, item.format).filter((x: any) => x.youtubeId !== item.youtubeId).slice(0, 8);
+const where = labels(item);
+const kind = item.format === 'short' ? 'Short' : 'Video';
+const title = item.title;
+const desc = (item.description || '').trim();
+const metaDesc = `${where.join(', ')} · Greek ${kind.toLowerCase()} from Elakoo.${desc ? ' ' + desc.replace(/\s+/g, ' ').slice(0, 150) : ''}`;
+const trail: [string, string][] = isCollection
+  ? [['Home', '/'], [sec.sectionLabel, sec.path], [title, videoPath(item)]]
+  : [['Home', '/'], [sec.levelLabel, `/?level=${sec.level}`], [sec.sectionLabel, sec.path], [title, videoPath(item)]];
+const jsonLd = [
+  { ...videoLd(item, { levels: levelLabels, about: isCollection ? undefined : examAbout }), mainEntityOfPage: new URL(videoPath(item), Astro.site).href },
+  breadcrumbLd(trail),
+];
+const published = item.publishedAt ? new Date(item.publishedAt).toISOString().slice(0, 10) : null;
+---
+<Base title={title} description={metaDesc} jsonLd={jsonLd} ogType="video.other">
+  {item.thumbnail && <meta slot="head" property="og:video" content={`https://www.youtube.com/embed/${item.youtubeId}`} />}
+  <div class="container video-page" data-lv={isCollection ? undefined : m.level}>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      {trail.slice(0, -1).map(([name, path]) => <><a href={path}>{name}</a> <span aria-hidden="true">/</span> </>)}
+      <span aria-current="page">{kind}</span>
+    </nav>
+    <header class="page-head">
+      <h1>{title}</h1>
+      <p class="muted">
+        {where.join(' · ')}
+        {!isCollection && item.durationSeconds != null && item.format === 'video' && <> · {formatDuration(item.durationSeconds)}</>}
+        {published && <> · <time datetime={published}>{published}</time></>}
+      </p>
+    </header>
+  </div>
+  <div class="band" data-lv={isCollection ? undefined : m.level}>
+    <div class="container band-stack video-page">
+      <Player items={[item]} context={context} initial={item.youtubeId} />
+      <noscript>
+        <a href={item.youtubeUrl}>{item.thumbnail && <img src={item.thumbnail} alt={title} loading="lazy" style="max-width:100%;border-radius:16px" />}</a>
+      </noscript>
+      <section class="panel">
+        {desc && <p class="video-desc">{desc}</p>}
+        <div class="video-links">
+          <a class="btn btn-primary" href={item.youtubeUrl} target="_blank" rel="noopener noreferrer" data-track="open-youtube">Watch on YouTube ↗</a>
+          {item.memberships.map((x: any, i: number) => {
+            const s = findSection(x.level, x.section);
+            return s && <a class="btn btn-ghost" href={s.path}>{where[i]}</a>;
+          })}
+        </div>
+      </section>
+      {related.length > 0 && (
+        <section class="block" aria-labelledby="rel-h">
+          <div class="shelf-head"><h2 id="rel-h">More from {where[0]}</h2></div>
+          <div class={item.format === 'short' ? 'shorts-row' : 'grid-videos'}>
+            {related.map((r: any) => <VideoCard item={r} context={context} showLabels={false} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  </div>
+</Base>
+<style>
+  .video-page :global(.player-title) { display: none; }
+</style>
