@@ -49,6 +49,9 @@ rsync -a --delete "$APP/dist/" "$WEB/"
 rm -rf "$APP/dist"
 log "Site published."
 
+# 5. Tell Bing & co. about new or changed pages (IndexNow). Never fails the update.
+node scripts/indexnow.mjs "$WEB" "$DATA/indexnow-state.json" || true
+
 # Contact server code changed -> ask systemd (ExecStartPost) to restart it.
 if [ "$OLD" != "$NEW" ] && ! git diff --quiet "$OLD" "$NEW" -- server functions; then
   touch "$DATA/restart-contact"
